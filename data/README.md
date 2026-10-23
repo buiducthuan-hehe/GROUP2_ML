@@ -1,61 +1,59 @@
-# Dữ liệu các Project
+## Project 1: Spam (SpamAssassin Public Corpus)
 
-Thư mục `data/` được sử dụng để lưu trữ dữ liệu cho các project Machine Learning trong repository `GROUP2_ML`.
+Bộ dữ liệu email thật có nhãn spam / không spam (ham), dùng để phân loại nhị phân.
 
-**Quy định:** Dữ liệu gốc và dữ liệu đã xử lý không được đẩy lên GitHub. Mỗi project có thư mục dữ liệu riêng để tránh nhầm lẫn.
+- **Nguồn:** SpamAssassin Public Corpus
+- **Link tải:** https://spamassassin.apache.org/old/publiccorpus/
+- **Mô tả và điều khoản của corpus:** https://spamassassin.apache.org/old/publiccorpus/readme.html
+- **Giấy phép:** theo trang mô tả của corpus ở link trên (nhóm đã đọc trước khi dùng)
 
-## 1. Project 1 — Email Spam Classification
+### Các file nén đã dùng
 
-### Nguồn dữ liệu
-
-Apache SpamAssassin Public Corpus:
-
-https://spamassassin.apache.org/old/publiccorpus/
-
-Hai gói sử dụng:
-
-- `20030228_easy_ham.tar.bz2`
-- `20030228_spam.tar.bz2`
-
-### Cấu trúc lưu trữ
-
-```text
-data/
-├── raw/
-│   └── project1_spam/
-│       ├── corpus_downloads/
-│       │   ├── 20030228_easy_ham.tar.bz2
-│       │   └── 20030228_spam.tar.bz2
-│       └── spam.csv
-│
-└── processed/
-    └── project1_spam/
-        ├── train.csv
-        └── test.csv
-```
-
-### Định dạng CSV
-
-| Cột | Ý nghĩa |
+| File | Loại |
 |---|---|
-| text | Nội dung văn bản email |
-| label | Nhãn ham/spam, được chuẩn hóa thành 0/1 khi đọc dữ liệu |
+| 20030228_easy_ham.tar.bz2 | ham (email bình thường, dễ phân biệt) |
+| 20030228_easy_ham_2.tar.bz2 | ham |
+| 20030228_hard_ham.tar.bz2 | ham (khó phân biệt với spam) |
+| 20030228_spam.tar.bz2 | spam |
+| 20050311_spam_2.tar.bz2 | spam |
 
-### Thống kê sau làm sạch
+### Cách có dữ liệu trên máy của bạn
 
-| Thông tin | Giá trị |
-|---|---:|
-| Tổng mẫu | 2.908 |
-| Ham | 2.472 |
-| Spam | 436 |
-| Train | 2.326 |
-| Test | 582 |
+Dữ liệu KHÔNG được đẩy lên git. Làm lần lượt:
 
-Chi tiết về cách xử lý xem tại:
+1. Tải 5 file nén ở trên vào thư mục `data/raw/project1_spam/corpus_downloads/`
+   (giữ nguyên tên file, KHÔNG giải nén).
+2. Tạo file CSV tổng hợp từ các file nén:
+python -m project1_spam.prepare_dataset
 
-`project1_spam/DATA_PREPROCESSING.md`
+3. Chia train/test và xuất file:
 
-## 2. Project 2 — Sales Prediction
+python -m project1_spam.export_split
+
+
+Lệnh tải bằng PowerShell (chạy từ thư mục gốc repo, mỗi dòng một lệnh):
+
+New-Item -ItemType Directory -Force -Path data\raw\project1_spam\corpus_downloads
+Invoke-WebRequest -Uri “https://spamassassin.apache.org/old/publiccorpus/20030228_easy_ham.tar.bz2” -OutFile “data\raw\project1_spam\corpus_downloads\20030228_easy_ham.tar.bz2”
+Invoke-WebRequest -Uri “https://spamassassin.apache.org/old/publiccorpus/20030228_easy_ham_2.tar.bz2” -OutFile “data\raw\project1_spam\corpus_downloads\20030228_easy_ham_2.tar.bz2”
+Invoke-WebRequest -Uri “https://spamassassin.apache.org/old/publiccorpus/20030228_hard_ham.tar.bz2” -OutFile “data\raw\project1_spam\corpus_downloads\20030228_hard_ham.tar.bz2”
+Invoke-WebRequest -Uri “https://spamassassin.apache.org/old/publiccorpus/20030228_spam.tar.bz2” -OutFile “data\raw\project1_spam\corpus_downloads\20030228_spam.tar.bz2”
+Invoke-WebRequest -Uri “https://spamassassin.apache.org/old/publiccorpus/20050311_spam_2.tar.bz2” -OutFile “data\raw\project1_spam\corpus_downloads\20050311_spam_2.tar.bz2”
+
+
+### Thông tin dữ liệu sau xử lý
+
+| Mục | Giá trị |
+|---|---|
+| Số email sau xử lý | (điền, ví dụ 2.996) |
+| Số dòng Train / Test | (điền) / (điền) |
+| Tỉ lệ spam / ham | (điền) |
+| File CSV tổng hợp | `data/raw/project1_spam/spam.csv` (kiểm tra lại trong `project1_spam/paths.py`) |
+| Chi tiết tiền xử lý | xem `project1_spam/DATA_PREPROCESSING.md` |
+
+### Lưu ý
+- Đây là email (có tiêu đề và nội dung), không phải tin nhắn SMS.
+- Corpus gồm email từ nhiều nguồn và nhiều năm (2003 đến 2005), nên từ vựng và kiểu spam có thể không giống spam hiện nay. Nên nêu điều này ở phần hạn chế trong báo cáo.
 
 Project 2 sử dụng dữ liệu phục vụ dự báo doanh số.
 
