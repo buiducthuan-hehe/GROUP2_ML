@@ -1,33 +1,92 @@
-# Dữ liệu
+# Dữ liệu các Project
 
-Dữ liệu **không** được đẩy lên git. Hãy tải về và đặt vào `data/raw/`.
-Hãy tự kiểm tra tên, đường dẫn và giấy phép của từng bộ dữ liệu trước khi dùng.
+Thư mục `data/` được sử dụng để lưu trữ dữ liệu cho các project Machine Learning trong repository `GROUP2_ML`.
 
-## Project 1: Spam (cần cột văn bản và cột nhãn spam/ham)
+**Quy định:** Dữ liệu gốc và dữ liệu đã xử lý không được đẩy lên GitHub. Mỗi project có thư mục dữ liệu riêng để tránh nhầm lẫn.
 
-Gợi ý các bộ dữ liệu: SMS Spam Collection, Spambase (UCI), SpamAssassin Public Corpus.
-Lưu thành `data/raw/spam.csv`. Nếu tên cột khác `text`/`label`, dùng `--text-col` và `--label-col`.
+## 1. Project 1 — Email Spam Classification
 
-| Mục | Điền |
+### Nguồn dữ liệu
+
+Apache SpamAssassin Public Corpus:
+
+https://spamassassin.apache.org/old/publiccorpus/
+
+Hai gói sử dụng:
+
+- `20030228_easy_ham.tar.bz2`
+- `20030228_spam.tar.bz2`
+
+### Cấu trúc lưu trữ
+
+```text
+data/
+├── raw/
+│   └── project1_spam/
+│       ├── corpus_downloads/
+│       │   ├── 20030228_easy_ham.tar.bz2
+│       │   └── 20030228_spam.tar.bz2
+│       └── spam.csv
+│
+└── processed/
+    └── project1_spam/
+        ├── train.csv
+        └── test.csv
+```
+
+### Định dạng CSV
+
+| Cột | Ý nghĩa |
 |---|---|
-| Nguồn / link | |
-| Số mẫu | |
-| Tỉ lệ spam | |
-| Giấy phép | |
+| text | Nội dung văn bản email |
+| label | Nhãn ham/spam, được chuẩn hóa thành 0/1 khi đọc dữ liệu |
 
-## Project 2: Sales (cần cột doanh số, tốt nhất có cột ngày)
+### Thống kê sau làm sạch
 
-Gợi ý các bộ dữ liệu: Online Retail, Walmart Sales, Rossmann Store Sales, Superstore Sales.
-Lưu thành `data/raw/sales.csv`.
+| Thông tin | Giá trị |
+|---|---:|
+| Tổng mẫu | 2.908 |
+| Ham | 2.472 |
+| Spam | 436 |
+| Train | 2.326 |
+| Test | 582 |
 
-| Mục | Điền |
+Chi tiết về cách xử lý xem tại:
+
+`project1_spam/DATA_PREPROCESSING.md`
+
+## 2. Project 2 — Sales Prediction
+
+Project 2 sử dụng dữ liệu phục vụ dự báo doanh số.
+
+Một số dataset tham khảo:
+
+- Online Retail
+- Walmart Sales
+- Rossmann Store Sales
+- Superstore Sales
+
+Dữ liệu được lưu theo quy ước riêng của Project 2. Với cấu trúc hiện tại, file dữ liệu đầu vào là:
+
+`data/raw/sales.csv`
+
+### Thông tin dataset cần bổ sung
+
+| Mục | Nội dung |
 |---|---|
-| Nguồn / link | |
-| Số dòng / số cột | |
-| Cột mục tiêu | |
-| Cột ngày | |
-| Đặc trưng thực sự dùng được | |
-| Giấy phép | |
+| Nguồn / link | Chưa cập nhật |
+| Số dòng / số cột | Chưa cập nhật |
+| Cột mục tiêu | Chưa cập nhật |
+| Cột ngày | Chưa cập nhật |
+| Đặc trưng sử dụng | Chưa cập nhật |
+| Giấy phép dữ liệu | Chưa cập nhật |
 
-> Đề bài liệt kê nhiều nhóm đặc trưng (khách hàng, marketing, mùa vụ...) nhưng hiếm bộ dữ liệu nào có đủ.
-> Hãy ghi rõ ở đây nhóm nào bạn thật sự có.
+Lưu ý: Những bộ dữ liệu về doanh số không nhất thiết có đầy đủ thông tin về khách hàng, marketing, mùa vụ và các nhóm đặc trưng khác. Người phụ trách Project 2 cần ghi rõ những đặc trưng thực sự có trong dataset.
+
+## 3. Quy định chung
+
+- Không đưa dữ liệu gốc chứa thông tin email hoặc dữ liệu cá nhân lên GitHub.
+- Không ghi đè dữ liệu của project khác.
+- Mỗi project tự quản lý đường dẫn và quy trình xử lý dữ liệu.
+- Ghi rõ nguồn, phương pháp xử lý và hạn chế của bộ dữ liệu.
+- Đưa source code, tài liệu và kết quả tổng hợp phù hợp lên GitHub thay vì dữ liệu gốc.
