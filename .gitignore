@@ -22,3 +22,8 @@ data/processed/*
 .vscode/
 .idea/
 .DS_Store
+# File nen du lieu tai ve
+   *.bz2
+
+# File nen du lieu tai ve
+*.bz2
