@@ -1,186 +1,99 @@
-# Project 1: Phân loại Email Spam
+# Project 1 — Phân loại Email Spam (Machine Learning có giám sát)
 
-## 1. Giới thiệu
+**Bài toán:** phân loại email thành ham (0, thư bình thường) và spam (1, thư rác).
+**Dữ liệu:** hai gói **SpamAssassin Public Corpus** `20030228_easy_ham` và `20030228_spam`.
+**Phương pháp:** `clean_text` → TF-IDF (nằm trong Pipeline) → Naive Bayes, Complement Naive Bayes, Logistic Regression, Linear SVM → 5-fold CV trên Train → chọn mô hình → đánh giá trên Test.
 
-Project sử dụng các thuật toán Machine Learning để phân loại email thành hai nhóm:
+## 1. Lấy dữ liệu và tạo Train/Test
 
-- **Ham (0):** Email bình thường.
-- **Spam (1):** Email rác.
+Bắt đầu từ thư mục gốc `GROUP2_ML`. Cài dependencies: `python -m pip install -r requirements.txt`.
 
-Các mô hình được sử dụng gồm Naive Bayes, Logistic Regression và Support Vector Machine (SVM).
+Tải hai gói tại <https://spamassassin.apache.org/old/publiccorpus/> (giữ nguyên tên file):
 
-## 2. Nguồn dữ liệu
+- `20030228_easy_ham.tar.bz2`
+- `20030228_spam.tar.bz2`
 
-Dữ liệu được lấy từ **Apache SpamAssassin Public Corpus**.
+Đặt vào `data/raw/project1_spam/corpus_downloads/`, rồi chạy:
 
-Nguồn: https://spamassassin.apache.org/old/publiccorpus/
-
-Hai bộ dữ liệu sử dụng:
-
-- `20030228_easy_ham.tar.bz2`: Email bình thường.
-- `20030228_spam.tar.bz2`: Email spam.
-
-Dữ liệu gốc được lưu trong:
-
-`data/raw/project1_spam/corpus_downloads/`
-
-Dữ liệu sau khi trích xuất được lưu trong:
-
-`data/raw/project1_spam/spam.csv`
-
-**Lưu ý:** Dataset không được đưa lên GitHub. Người chạy chương trình phải tự tải dữ liệu từ nguồn được cung cấp.
-
-## 3. Quy trình xử lý dữ liệu
-
-### Bước 1: Thu thập và trích xuất
-
-Đọc email từ hai gói dữ liệu SpamAssassin.
-
-- Ưu tiên lấy nội dung `text/plain`.
-- Nếu email chỉ có HTML, chuyển `text/html` thành văn bản.
-- Bỏ qua file đính kèm và các thành phần không cần thiết.
-- Gán nhãn `ham` hoặc `spam` theo tập nguồn.
-
-### Bước 2: Kiểm tra và làm sạch
-
-- Kiểm tra dữ liệu thiếu và văn bản rỗng.
-- Chuẩn hóa nội dung văn bản.
-- Kiểm tra nhãn không hợp lệ hoặc mâu thuẫn.
-- Loại bỏ các email trùng nội dung sau chuẩn hóa.
-
-### Bước 3: Chia Train/Test
-
-Chia dữ liệu theo tỷ lệ:
-
-- Train: 80%.
-- Test: 20%.
-
-Sử dụng Stratified Sampling để giữ tỷ lệ ham/spam gần tương đương giữa hai tập, với `random_state = 42`.
-
-### Bước 4: Tiền xử lý văn bản
-
-- Chuyển văn bản thành chữ thường.
-- Loại bỏ thẻ HTML và ký tự không cần thiết.
-- Chuẩn hóa khoảng trắng.
-- Sử dụng TF-IDF để chuyển văn bản thành đặc trưng số.
-
-TF-IDF được đặt trong Pipeline để chỉ học từ dữ liệu huấn luyện, giúp tránh rò rỉ thông tin từ tập Test.
-
-## 4. Kết quả xử lý dữ liệu
-
-| Chỉ số | Kết quả |
-|---|---:|
-| Tổng email trích xuất | 2.996 |
-| Bản ghi trùng bị loại | 88 |
-| Tổng email hợp lệ | 2.908 |
-| Email ham | 2.472 |
-| Email spam | 436 |
-| Tập Train | 2.326 |
-| Tập Test | 582 |
-| Nội dung chuẩn hóa trùng giữa Train/Test | 0 |
-
-Tỷ lệ spam sau làm sạch là khoảng 14,99%.
-
-## 5. Hướng dẫn chạy chương trình
-
-Mở Terminal trong VS Code tại thư mục gốc `GROUP2_ML`.
-
-### Bước 1: Cài đặt thư viện
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-### Bước 2: Chuẩn bị dữ liệu
-
-Tải hai gói SpamAssassin và đặt trong thư mục:
-
-`data/raw/project1_spam/corpus_downloads/`
-
-Sau đó chạy:
-
-```bash
+```powershell
 python -m project1_spam.prepare_dataset
-```
-
-### Bước 3: Kiểm tra dữ liệu
-
-```bash
 python -m project1_spam.audit_data
-```
-
-### Bước 4: Xuất Train/Test
-
-```bash
 python -m project1_spam.export_split
+python -m project1_spam.verify_project
 ```
 
-Hai file được tạo tại:
+Dữ liệu sạch sau bước export nằm tại:
 
 - `data/processed/project1_spam/train.csv`
 - `data/processed/project1_spam/test.csv`
 
-### Bước 5: Phân tích EDA
+Số liệu corpus nhóm ghi nhận: 2.996 email trích xuất, 88 bản ghi trùng đã loại, còn **2.908** (2.472 ham, 436 spam); **Train 2.326 / Test 582**, không trùng nội dung chuẩn hóa giữa 2 tập. Chạy audit lại để xác nhận trên máy mới.
 
-Mở notebook:
+**Dữ liệu và model `.joblib` không đưa lên Git**. Không dán nguyên văn email lên notebook, báo cáo hay slide. Giải thích nguồn và giới hạn: [DATA_PREPROCESSING.md](DATA_PREPROCESSING.md).
 
-`project1_spam/notebooks/01_eda_B.ipynb`
+## 2. EDA và Modeling (chỉ dùng hai notebook chính)
 
-Chọn đúng Python Kernel và chạy toàn bộ các cell.
+| Phần | File chính | Ghi chú |
+|---|---|---|
+| B — EDA | `notebooks/01_eda_B.ipynb` | Đọc Train/Test đã xuất; phân bố nhãn, độ dài, từ thường gặp, trùng lặp |
+| C — Modeling | `notebooks/02_modeling_final.ipynb` | Huấn luyện và so sánh các mô hình theo CV, trực quan kết quả |
 
-Các biểu đồ được lưu trong:
+Mở Jupyter trong VS Code, chọn Kernel `.venv`, **Restart → Run All**. Hai notebook `01_eda.ipynb` và `02_modeling.ipynb` là **khung cũ (legacy)**, không dùng cho bài nộp.
 
-`project1_spam/reports/figures/`
+## 3. Chạy huấn luyện và dự đoán bằng CLI
 
-### Bước 6: Huấn luyện mô hình
+**Một luồng mô hình hóa chính** dùng chung bởi `project1_spam/train.py`, `spam_experiment.py` và notebook phần C:
 
-```bash
-python -m project1_spam.train --data data/raw/project1_spam/spam.csv --tune
-```
-
-Chương trình huấn luyện và so sánh Naive Bayes, Logistic Regression và SVM.
-
-**Lưu ý:** `train.py` hiện đọc CSV gốc rồi chia dữ liệu bằng cùng hàm và SEED; hai file Train/Test xuất riêng phục vụ kiểm tra và tái sử dụng.
-
-### Bước 7: Kiểm thử
-
-```bash
+```powershell
 python -m pytest -q
+python -m project1_spam.train
+python -m project1_spam.predict --text "Win a free prize now"
 ```
 
-Kết quả kiểm thử đã ghi nhận: `9 passed`.
+Tương đương `python spam_experiment.py`. Nếu cần dùng đường dẫn khác:
 
-## 6. Kết quả mô hình
+```powershell
+python -m project1_spam.train --train data/processed/project1_spam/train.csv --test data/processed/project1_spam/test.csv --out ket_qua_spam
+```
 
-Trong lần thực nghiệm hiện tại, SVM sau tinh chỉnh đạt F1-score bằng **0,9455** và Accuracy bằng **98,45%** trên tập kiểm tra.
+Lệnh cũ `--data ... --tune` vẫn được hỗ trợ để tương thích nhưng **luôn dùng phương pháp CV chuẩn**; quy trình nộp khuyến nghị là **export_split rồi train**.
 
-Kết quả chi tiết được lưu trong:
+Các kết quả được tạo tại `ket_qua_spam/`:
 
-`project1_spam/reports/model_comparison.csv`
-
-Lưu ý về phương pháp: phiên bản huấn luyện hiện tại lựa chọn mô hình dựa trên điểm F1 của tập Test. Trong quy trình đánh giá nghiêm ngặt, nên chọn mô hình bằng cross-validation trên tập Train và chỉ dùng Test để đánh giá cuối cùng.
-
-## 7. Các file quan trọng
-
-| File | Chức năng |
+| Artifact | Chức năng |
 |---|---|
-| `prepare_dataset.py` | Trích xuất dữ liệu email |
-| `data.py` | Làm sạch, chuẩn hóa nhãn và chia dữ liệu |
-| `preprocess.py` | Làm sạch văn bản và tạo TF-IDF |
-| `audit_data.py` | Kiểm tra chất lượng dataset |
-| `export_split.py` | Xuất Train/Test |
-| `paths.py` | Quản lý đường dẫn |
-| `train.py` | Huấn luyện các mô hình |
-| `evaluate.py` | Đánh giá mô hình |
-| `predict.py` | Dự đoán nhãn email |
-| `notebooks/01_eda_B.ipynb` | Phân tích dữ liệu EDA |
-| `DATA_PREPROCESSING.md` | Tài liệu chi tiết phần Data & Preprocessing |
+| `model_results.md` | Bảng CV Train / Test và nhận xét tự động |
+| `error_analysis.md` | Tổng hợp FN/FP, không chứa đoạn email thật |
+| `04_confusion_matrices.png` | Ma trận nhầm lẫn từng mô hình |
+| `05_roc_curves.png` | Đường ROC của các mô hình |
+| `spam_model.joblib` | Model **được chọn bằng CV trên Train**; chỉ sử dụng model đáng tin cậy của nhóm |
+| `run_manifest.json` | Checksum Train/Test, seed, phiên bản Python/scikit-learn và chỉ số lần chạy |
 
-## 8. Hạn chế
+## 4. Quy tắc đánh giá để không làm sai phương pháp
 
-- Dữ liệu SpamAssassin được thu thập từ giai đoạn cũ, chưa phản ánh đầy đủ email spam hiện đại.
-- Dữ liệu có sự mất cân bằng giữa ham và spam.
-- Việc chuyển HTML thành văn bản có thể làm mất một số thông tin về cấu trúc email.
-- Kết quả thực nghiệm chưa đủ để khẳng định hiệu quả trên mọi hệ thống email thực tế.
+- Chia **80% Train / 20% Test** bằng stratified split và seed 42.
+- **Cross-Validation 5-fold chỉ trên Train** để chọn mô hình và GridSearchCV tham số.
+- **Không chọn model theo điểm Test**, không thử nhiều cấu hình theo Test rồi báo cáo tốt nhất.
+- TF-IDF chỉ fit trên các fold Train trong Pipeline (tránh data leakage).
+- Báo cáo đủ Accuracy, Precision, Recall, F1, ROC/AUC, Confusion Matrix và số FN/FP.
+- So sánh baseline và tuned có bảng Test *tham khảo*, nhưng quyết định cuối vẫn khóa bằng CV Train.
 
-Project phục vụ mục đích học tập, thực nghiệm và so sánh các phương pháp phân loại văn bản.
+### Kết quả đã ghi nhận từ lần chạy trước của nhóm
+
+Theo file `ket_qua_spam/model_results.md` trong snapshot, **ComplementNB** có CV F1 0,9711; Test F1 0,9581 và Accuracy 98,80%; 7 spam lọt (FN), không có ham chặn nhầm (FP). Đây là **số liệu báo cáo đã lưu, chưa tái lập trên máy mới nếu chưa tải dataset**. Nếu chạy lại sau sửa code, dùng **đầu ra mới thực tế** thay vì giữ nguyên số liệu cũ.
+
+## 5. Hạn chế và vấn đề cần bảo vệ
+
+- SpamAssassin là corpus lịch sử, không đại diện cho thư rác hiện đại; ham từ `easy_ham` có thể dễ phân biệt.
+- Mất cân bằng nhãn: chỉ khoảng 15% spam sau làm sạch.
+- Vẫn có nguy cơ gần-trùng, dấu vết nguồn dữ liệu và tính khác biệt ngôn ngữ; chưa thử bộ dữ liệu độc lập theo thời gian.
+- Chọn và tinh chỉnh theo 5-fold CV, **chưa dùng nested CV**; điểm CV tốt nhất có thể lạc quan.
+- `.joblib` sử dụng cơ chế pickle: không chạy các mô hình tải từ nguồn không tin cậy.
+
+## 6. Phân công và cấu trúc
+
+- **B:** `prepare_dataset.py`, `data.py`, `preprocess.py`, `audit_data.py`, `export_split.py`, `notebooks/01_eda_B.ipynb`, `DATA_PREPROCESSING.md`.
+- **C:** `spam_experiment.py` (root), `project1_spam/train.py`, `predict.py`, `evaluate.py`, `notebooks/02_modeling_final.ipynb`.
+- **A:** tích hợp, review PR, test end-to-end, tài liệu và báo cáo.
+
+Cấu trúc và nguồn dữ liệu của Project 2 độc lập, **không thay đổi khi chạy Project 1**.

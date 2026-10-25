@@ -1,74 +1,52 @@
-"""Huấn luyện và so sánh Naive Bayes, Logistic Regression, SVM.
+"""Cửa vào huấn luyện Project 1, dùng DUY NHẤT lõi spam_experiment.py.
 
-Chạy:  python -m project1_spam.train --data data/raw/spam.csv \
-                                      --text-col text --label-col label
+Chuẩn (sau khi chạy export_split):
+    python -m project1_spam.train
+
+Tương thích lệnh cũ (tự chia CSV gốc bằng hàm của B):
+    python -m project1_spam.train --data data/raw/project1_spam/spam.csv --tune
+
+Cả hai đều chọn mô hình bằng Cross-Validation trên train, không chọn theo F1 test.
 """
 import argparse
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
 
-import joblib
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import GridSearchCV
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.pipeline import Pipeline
-from sklearn.svm import LinearSVC
-
-from common.utils import ROOT, set_seed
+from spam_experiment import main as modeling_main, make_pipeline, model_zoo, run
 from project1_spam.data import load_data, split_data
-from project1_spam.evaluate import evaluate_model
-from project1_spam.preprocess import make_vectorizer
 
-MODELS = {
-    "naive_bayes": MultinomialNB(),
-    "logistic": LogisticRegression(max_iter=1000),
-    "svm": LinearSVC(),
-}
-# Lưới tinh chỉnh (bước 9 trong kế hoạch)
-PARAM_GRIDS = {
-    "naive_bayes": {"clf__alpha": [0.1, 0.5, 1.0]},
-    "logistic": {"clf__C": [0.1, 1, 10]},
-    "svm": {"clf__C": [0.1, 1, 10]},
-}
+# Giữ API cũ cho tests/test_smoke.py và notebook legacy.
+MODELS = {name: clf for name, (clf, _grid) in model_zoo().items()}
+PARAM_GRIDS = {name: grid for name, (_clf, grid) in model_zoo().items()}
+build_pipeline = make_pipeline
 
 
-def build_pipeline(model) -> Pipeline:
-    return Pipeline([("tfidf", make_vectorizer()), ("clf", model)])
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    if "--data" not in args:
+        return modeling_main(args)
 
-
-def main(args) -> None:
-    set_seed()
-    df = load_data(args.data, args.text_col, args.label_col)
+    parser = argparse.ArgumentParser(description="Legacy --data; nên dùng export_split + train")
+    parser.add_argument("--data", required=True)
+    parser.add_argument("--text-col", default="text")
+    parser.add_argument("--label-col", default="label")
+    parser.add_argument("--tune", action="store_true", help="tương thích: GridSearchCV luôn được bật")
+    parser.add_argument("--out", default="ket_qua_spam")
+    parser.add_argument("--jobs", type=int, default=1)
+    known = parser.parse_args(args)
+    df = load_data(known.data, known.text_col, known.label_col)
     X_train, X_test, y_train, y_test = split_data(df)
-
-    rows, best = [], (None, -1.0, None)
-    for name, model in MODELS.items():
-        pipe = build_pipeline(model).fit(X_train, y_train)
-        row = evaluate_model(name, pipe, X_test, y_test)
-        rows.append(row)
-        if args.tune:
-            gs = GridSearchCV(build_pipeline(model), PARAM_GRIDS[name],
-                              cv=5, scoring="f1").fit(X_train, y_train)
-            rows.append(evaluate_model(name + "_tuned", gs.best_estimator_, X_test, y_test))
-            pipe = gs.best_estimator_
-            row = rows[-1]
-        if row["f1"] > best[1]:
-            best = (name, row["f1"], pipe)
-
-    table = pd.DataFrame(rows).round(4)
-    print(table.to_string(index=False))
-    out = ROOT / "project1_spam" / "reports" / "model_comparison.csv"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    table.to_csv(out, index=False)
-
-    joblib.dump(best[2], ROOT / "project1_spam" / "models" / "spam_model.joblib")
-    print(f"Đã lưu mô hình tốt nhất: {best[0]} (F1={best[1]:.4f})")
+    print("Ghi chú: --data là lệnh cũ; mô hình hóa vẫn dùng cùng CV và GridSearchCV chuẩn.")
+    with tempfile.TemporaryDirectory(prefix="group2_spam_split_") as tmp:
+        train_file, test_file = Path(tmp) / "train.csv", Path(tmp) / "test.csv"
+        pd.DataFrame({"text": X_train.to_numpy(), "label": y_train.to_numpy()}).to_csv(train_file, index=False)
+        pd.DataFrame({"text": X_test.to_numpy(), "label": y_test.to_numpy()}).to_csv(test_file, index=False)
+        return run(SimpleNamespace(train=str(train_file), test=str(test_file),
+                                   out=known.out, jobs=known.jobs, model=None))
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--data", required=True)
-    ap.add_argument("--text-col", default="text")
-    ap.add_argument("--label-col", default="label")
-    ap.add_argument("--tune", action="store_true", help="chạy GridSearchCV")
-    main(ap.parse_args())
-
+    main()

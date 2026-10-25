@@ -1,64 +1,58 @@
-# Project 1 — Data & Preprocessing (phần B)
+# Project 1 — Nguồn dữ liệu, làm sạch và chia tập (phần B)
 
-## 1. Nguồn gốc
+## 1. Nguồn và phạm vi
 
-- **Bài toán:** phân loại email thành ham (0) và spam (1).
-- **Nguồn:** Apache SpamAssassin Public Corpus: https://spamassassin.apache.org/old/publiccorpus/
-- **Hai gói thực nghiệm:** `20030228_easy_ham.tar.bz2` và `20030228_spam.tar.bz2`.
-- **Lưu ý:** bộ email lịch sử (khoảng 2002–2003), không đại diện đầy đủ cho spam hiện đại. Cần xem thông tin bản quyền và điều kiện sử dụng từ tài liệu corpus. Không đưa email gốc lên GitHub.
-- **Không phải dữ liệu do nhóm tự thu thập/gán nhãn:** nhãn xuất phát từ nhóm tệp trong corpus. Nhóm tự viết script chuyển đổi và làm sạch.
+- **Bài toán:** phân loại email thành **ham (0)** và **spam (1)**.
+- **Corpus gốc:** [Apache SpamAssassin Public Corpus](https://spamassassin.apache.org/old/publiccorpus/). Xem thêm [hướng dẫn của nguồn](https://spamassassin.apache.org/old/publiccorpus/readme.html) về quyền và giới hạn sử dụng.
+- **Đúng 2 gói được script sử dụng:** `20030228_easy_ham.tar.bz2` và `20030228_spam.tar.bz2`.
+- Hai gói này thuộc tập email lịch sử (đầu những năm 2000). Nhóm không tự thu thập hay tự gán nhãn; nhãn được xác định theo gói nguồn. Không phát hành lại email gốc.
 
-## 2. Luồng xử lý dữ liệu
+## 2. Quy trình có thể tái lập
 
-`corpus_downloads/*.tar.bz2` → `prepare_dataset.py` (lấy phần thân `text/plain`, gán nhãn) → `data/raw/project1_spam/spam.csv` (`text`, `label`) → `data.py:load_data()` (bỏ thiếu/rỗng, chuẩn hóa nhãn, loại văn bản trùng sau `clean_text`, từ chối nhãn mâu thuẫn) → `split_data()` (80% train / 20% test, `stratify`, `SEED=42`) → TF-IDF trong `Pipeline` **chỉ được fit trên train** → mô hình → đánh giá trên test.
+1. Tải hai `.tar.bz2` từ nguồn trên, giữ trong `data/raw/project1_spam/corpus_downloads/`.
+2. `python -m project1_spam.prepare_dataset` đọc email bên trong archive mà không giải nén lên ổ đĩa; loại tệp quản trị; ưu tiên `text/plain`, **nếu không có thì chuyển `text/html` thành text**; bỏ tệp đính kèm, script/style; tạo `data/raw/project1_spam/spam.csv` với 2 cột `text,label`.
+3. `python -m project1_spam.audit_data` kiểm tra rỗng, thiếu, nhãn lạ, nhãn mâu thuẫn, trùng nội dung chuẩn hóa.
+4. `python -m project1_spam.export_split` gọi `load_data` và `split_data` (`stratify`, `SEED=42`, 80/20) để xuất `data/processed/project1_spam/train.csv` và `test.csv`.
+5. **Notebook EDA chuẩn:** `project1_spam/notebooks/01_eda_B.ipynb`. Đọc dữ liệu đã chia; khám phá từ/ngôn ngữ trên train để tránh ảnh hưởng lựa chọn đặc trưng bằng test.
+6. **Modeling chuẩn:** `python -m project1_spam.train` (tương đương `python spam_experiment.py`), dùng CSV đã xuất. TF-IDF là bước trong Pipeline, chỉ fit trên train của từng CV fold. Chọn mô hình bằng F1 5-fold CV trên train, không chọn theo test.
 
-> `data/processed/project1_spam/train.csv` và `test.csv` là bản xuất phục vụ kiểm tra/EDA. `train.py` vẫn chia trực tiếp từ `spam.csv` với cùng hàm `split_data()` và seed, nên cho cùng tập nếu dữ liệu gốc không đổi.
+## 3. Thống kê thực tế đã xác nhận trên máy nhóm
 
-## 3. Các lệnh (chạy từ thư mục gốc GROUP2_ML với .venv)
+| Bước | Kết quả |
+|---|---:|
+| Tệp email (không tính 2 tệp quản trị) | 3.000 |
+| Email trích xuất có văn bản | 2.996 |
+| Ham trước làm sạch | 2.500 |
+| Spam trước làm sạch | 496 |
+| Email không trích xuất được nội dung | 4 |
+| Dòng trùng sau `clean_text` | 88 |
+| Dòng sau làm sạch | **2.908** |
+| Ham sau làm sạch | **2.472** |
+| Spam sau làm sạch | **436** |
+| Train | **2.326** (1.977 ham, 349 spam) |
+| Test | **582** (495 ham, 87 spam) |
+| Trùng nội dung sau chuẩn hóa Train/Test | **0** |
 
-```powershell
-python -m project1_spam.prepare_dataset
-python -m project1_spam.audit_data
-python -m project1_spam.export_split
-python -m pytest -q
-python -m project1_spam.train --data data/raw/project1_spam/spam.csv --tune
-```
+**Chú ý:** những con số trên thuộc lần chạy corpus của nhóm (được ghi nhận trong đầu ra trước đó), không được tự động suy ra cho corpus khác. Chạy lại `audit_data` để kiểm tra khi thay nguồn hay tiền xử lý.
 
-Mở `project1_spam/notebooks/01_eda_B.ipynb`, chọn kernel `.venv`, chạy **Run All** để lưu biểu đồ vào `project1_spam/reports/figures/`.
+## 4. Vì sao phải chuyển HTML?
 
-## 4. Số liệu thực nghiệm (điền từ Terminal, KHÔNG tự ước lượng)
+Chẩn đoán nguồn cho thấy trong gói spam có **211 email không chứa phần `text/plain` nhưng có `text/html`**. Nếu chỉ đọc plain text sẽ loại phần lớn các email đó và làm lệch tỉ lệ nhãn. Script trích xuất hiện tại dùng HTML fallback để giảm mất dữ liệu. Sau đó văn bản vẫn qua kiểm tra sạch/trùng trước khi chia.
 
-| Chỉ tiêu | Giá trị |
-|---|---|
-| Số email trích xuất ham/spam | ... / ... |
-| Tổng số dòng `spam.csv` | ... |
-| Số dòng thiếu/rỗng | ... |
-| Số dòng trùng nội dung sau chuẩn hóa | ... |
-| Số dòng hợp lệ sau load_data() | ... |
-| Train / Test | ... / ... |
-| Tỷ lệ spam sau làm sạch | ...% |
-| Chồng lặp văn bản chuẩn hóa Train/Test | ... (kỳ vọng 0) |
+## 5. Chống data leakage và giới hạn
 
-**Kết quả chạy trước khi chỉnh quy trình** (để đối chiếu, không phải kết quả cuối): CSV có 2.972 dòng, trong đó 2.501 ham và 471 spam; code cũ còn 2.910 mẫu sau `drop_duplicates()` và chia 2.328/582. Sau khi thay `data.py`, **phải chạy lại audit, chia tập, huấn luyện và cập nhật số liệu thực tế** vì quy tắc bỏ trùng đã được tăng cường.
+- `clean_text` là quy tắc cố định, được dùng trong **phát hiện trùng** và **TfidfVectorizer**.
+- Kiểm tra nội dung trùng theo `clean_text` trước khi chia; nhãn mâu thuẫn phải được xử lý ở nguồn, không tự chọn nhãn.
+- `train.csv` và `test.csv` được dùng trực tiếp cho modeling; không còn thêm một đường chia khác cho luồng CLI chuẩn.
+- Không fit TF-IDF trên toàn bộ dữ liệu; GridSearchCV chỉ dùng train.
+- Chưa loại hết **near-duplicates**, tín hiệu nguồn dữ liệu hoặc nhiễu ngôn ngữ. Dữ liệu cũ, easy_ham tương đối dễ và spam chiếm tỷ lệ thấp, nên kết quả có thể cao hơn khi gặp email thực tế mới.
+- Không công bố văn bản email/địa chỉ gửi trong notebook, bảng lỗi hoặc slide. Báo cáo chỉ hiển thị thống kê và ví dụ **tự viết**.
+- Không tuyên bố toàn bộ nội dung email theo giấy phép Apache; xem quyền của corpus và chủ sở hữu nội dung email ở trang nguồn.
 
-## 5. Phương pháp, bảo đảm không rò rỉ dữ liệu
+## 6. Ranh giới trách nhiệm và tệp liên quan
 
-- `clean_text()` là quy tắc cố định, không học từ dữ liệu.
-- Loại các bản ghi tương đương theo cùng phép `clean_text()` **trước** khi chia, tránh một nội dung xuất hiện ở cả train/test. Văn bản tương đương có nhãn mâu thuẫn sẽ gây lỗi để kiểm tra nguồn.
-- Tỷ lệ nhãn được giữ gần tương đương giữa hai tập bằng `stratify`.
-- Từ vựng TF-IDF và các mô hình chỉ học từ train; với `GridSearchCV`, TF-IDF được fit lại trong từng fold train.
-- `--tune` dùng cross-validation trong train (không có validation cố định). **Lưu ý cần trao đổi với thành viên Modeling:** `train.py` hiện so sánh/chọn mô hình tốt nhất dựa trên F1 ở tập test; cách này có thể gây thiên lệch khi chọn mô hình. Để báo cáo kết quả cuối nghiêm ngặt, nên chọn mô hình và tham số dựa trên CV trong train, chỉ dùng test để đánh giá cuối cùng một lần.
-- **Giới hạn đáng lưu ý:** file CSV là phần `text/plain` của email, không có ảnh/đính kèm, không giữ metadata dưới dạng cột riêng. Corpus có thể gồm chuỗi được trích dẫn, chữ ký, liên kết và header trong chính body. Cùng một nội dung gần giống nhưng không trùng sau chuẩn hóa vẫn có thể hiện diện trong hai tập; không khẳng định đã xử lý mọi dạng near-duplicate.
+**Người B:** `prepare_dataset.py`, `data.py`, `preprocess.py`, `audit_data.py`, `export_split.py`, `01_eda_B.ipynb`, tài liệu về nguồn/trích xuất/chia dữ liệu.
 
-## 6. Giới hạn và an toàn dữ liệu
+**Người C:** `spam_experiment.py`, `project1_spam/train.py`, `evaluate.py`, `predict.py`, `02_modeling_final.ipynb`, kết quả và biểu đồ modeling.
 
-- Corpus cũ, cách viết spam hiện nay khác; ít spam hơn ham.
-- Ham từ `easy_ham` có thể tương đối dễ, nên kết quả trên test này chưa chứng minh khả năng tổng quát ở sản phẩm thực tế.
-- Không công bố email gốc, địa chỉ người gửi hoặc đoạn trích có thông tin cá nhân trong ảnh chụp báo cáo.
-- Tuân thủ README/bản quyền tại nguồn, không tự suy diễn giấy phép cho mọi email.
-
-## 7. Phân công — ranh giới phần B
-
-**Phần B phụ trách:** nguồn và schema dữ liệu, chuyển đổi corpus → CSV, kiểm kê/EDA, xử lý thiếu/rỗng/trùng/mâu thuẫn, chia Train/Test, quy tắc clean_text, giải thích TF-IDF và phòng tránh leakage.
-
-**Phần huấn luyện/đánh giá** (`train.py`, `evaluate.py`) tiếp tục thuộc thành viên phụ trách modeling. Phần B cần giao đường dẫn dữ liệu đã thống nhất và bảng thống kê cho thành viên đó; không tự thay đổi API mô hình.
+**Nhóm trưởng:** kiểm thử end-to-end, review, thống nhất README, đảm bảo an toàn khi commit và tổng hợp báo cáo cuối.
