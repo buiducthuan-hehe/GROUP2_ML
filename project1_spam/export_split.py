@@ -1,4 +1,4 @@
-"""Xuất cùng phép chia train/test với train.py để phục vụ EDA và kiểm tra."""
+"""Xuất hai tập Train/Test chuẩn để EDA và luồng modeling C sử dụng."""
 import pandas as pd
 
 from project1_spam.data import load_data, split_data
@@ -16,7 +16,7 @@ def main():
     print(f"Train: {len(train)} mẫu -> {TRAIN_CSV}")
     print(f"Test:  {len(test)} mẫu -> {TEST_CSV}")
     print(f"Tổng: {len(train) + len(test)} mẫu")
-    print("Lưu ý: train.py vẫn đọc CSV gốc rồi chia theo cùng SEED.")
+    print("Modeling dùng đúng train.csv/test.csv này, chỉ chọn mô hình theo CV train.")
 
 
 if __name__ == "__main__":
