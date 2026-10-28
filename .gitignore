@@ -24,3 +24,5 @@ data/processed/*
 .DS_Store
 # File nen du lieu tai ve
 *.bz2
+
+!project2_sales/reports/*.csv
