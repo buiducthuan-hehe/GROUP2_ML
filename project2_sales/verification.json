@@ -1,0 +1,7 @@
+{
+  "notebooks_executed_without_errors": true,
+  "saved_model_predictions_match_report": true,
+  "lag_and_rolling_past_only_checks": true,
+  "distinct_week_train_test_boundary": "2011-10-03",
+  "scenario_rows": 100
+}
