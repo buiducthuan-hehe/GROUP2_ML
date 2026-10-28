@@ -21,5 +21,21 @@ def make_preprocessor(num_cols, cat_cols) -> ColumnTransformer:
     num = Pipeline([("imp", SimpleImputer(strategy="median")),
                     ("sc", StandardScaler())])
     cat = Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
-                    ("oh", OneHotEncoder(handle_unknown="ignore"))])
+                    ("oh", OneHotEncoder(handle_unknown="ignore", sparse_output=False))])
     return ColumnTransformer([("num", num, num_cols), ("cat", cat, cat_cols)])
+
+from sklearn.base import BaseEstimator, TransformerMixin
+class DateFeatures(BaseEstimator, TransformerMixin):
+    def __init__(self, date_col=None): self.date_col=date_col
+    def fit(self, X, y=None): return self
+    def transform(self, X):
+        X=X.copy()
+        if self.date_col:
+            X[self.date_col]=pd.to_datetime(X[self.date_col],errors='raise')
+            X=add_date_features(X,self.date_col).drop(columns=self.date_col)
+        return X
+
+from sklearn.base import RegressorMixin
+class LagBaseline(RegressorMixin, BaseEstimator):
+    def fit(self,X,y=None): return self
+    def predict(self,X): return X['lag_1'].to_numpy(dtype=float)
