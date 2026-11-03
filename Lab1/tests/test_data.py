@@ -2,8 +2,9 @@
 import pandas as pd
 import pytest
 
-from project1_spam.data import load_data, split_data
-from project1_spam.preprocess import clean_text, make_vectorizer
+from Lab1.scripts.data_preparation import load_data, split_data
+from Lab1.data.scripts.data_preprocessing import clean_text
+from Lab1.data.scripts.feature_engineering import make_vectorizer
 
 
 def test_clean_text_keeps_symbols_in_cleaned_string():

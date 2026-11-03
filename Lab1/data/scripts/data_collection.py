@@ -1,6 +1,6 @@
 """Chuyển hai gói SpamAssassin Public Corpus thành CSV cho Project 1.
 
-Chạy từ thư mục gốc repo: python -m project1_spam.prepare_dataset
+Chạy từ thư mục gốc repo: python -m Lab1.data.scripts.data_collection
 Chỉ đọc file nén, KHÔNG giải nén ra đĩa hay chạy nội dung email.
 """
 import csv
@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 from email import policy
 from email.parser import BytesParser
 
-from project1_spam.paths import RAW_DIR, SPAM_CSV
+from Lab1.paths import RAW_DIR, SPAM_CSV
 
 ARCHIVES = {
     "20030228_easy_ham.tar.bz2": "ham",
