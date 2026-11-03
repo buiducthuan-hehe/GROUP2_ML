@@ -10,8 +10,8 @@ import pandas as pd
 import pytest
 from sklearn.naive_bayes import ComplementNB
 
-import spam_experiment as exp
-from project1_spam.preprocess import clean_text
+from Lab1.scripts import training as exp
+from Lab1.data.scripts.data_preprocessing import clean_text
 
 
 def synthetic_splits(tmp_path):
@@ -68,7 +68,7 @@ def test_end_to_end_modeling_reports_and_predict(tmp_path, monkeypatch):
     monkeypatch.setattr(exp, "model_zoo", small_zoo)
     out = tmp_path / "result"
     chosen, model, table = exp.run(SimpleNamespace(train=str(train), test=str(test),
-                                                   out=str(out), jobs=1, model=None))
+                                                   out=str(out), jobs=1, model=str(out / "spam_model.joblib")))
     assert chosen == "complement_nb"
     assert len(table) == 1
     for name in ("model_results.md", "error_analysis.md", "spam_model.joblib",
@@ -79,8 +79,17 @@ def test_end_to_end_modeling_reports_and_predict(tmp_path, monkeypatch):
     assert loaded.predict(["free reward and a cash bonus"])[0] in (0, 1)
 
     # Dự đoán ở tiến trình Python MỚI: kiểm tra model không bị pickle __main__.clean_text.
-    command = [sys.executable, "-m", "project1_spam.predict", "--model", str(out / "spam_model.joblib"),
-               "--text", "free reward cash bonus"]
+    command = [
+    sys.executable,
+    "-c",
+    (
+        "import sys, joblib; "
+        "model = joblib.load(sys.argv[1]); "
+        "print('Kết quả:', model.predict([sys.argv[2]])[0])"
+    ),
+    str(out / "spam_model.joblib"),
+    "free reward cash bonus",
+]
     completed = subprocess.run(
         command,
         capture_output=True,
@@ -96,13 +105,23 @@ def test_end_to_end_modeling_reports_and_predict(tmp_path, monkeypatch):
 
 
 def test_project1_train_uses_same_zoo():
-    from project1_spam.train import MODELS, build_pipeline
-    assert {"naive_bayes", "complement_nb", "logistic", "svm"}.issubset(MODELS)
-    assert build_pipeline(ComplementNB()).named_steps["tfidf"].preprocessor is clean_text
+    from Lab1.scripts.training import model_zoo, make_pipeline
 
+    models = model_zoo()
+
+    assert {
+        "naive_bayes",
+        "complement_nb",
+        "logistic",
+        "svm",
+    }.issubset(models)
+
+    pipeline = make_pipeline(ComplementNB())
+
+    assert pipeline.named_steps["tfidf"].preprocessor is clean_text
 
 def test_show_errors_never_exposes_message_body():
-    from project1_spam.evaluate import show_errors
+    from Lab1.scripts.evaluate import show_errors
     text = pd.Series(["confidential secret address@example.com", "spam free cash now"])
     actual = pd.Series([0, 1])
     predicted = [1, 0]

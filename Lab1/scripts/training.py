@@ -44,13 +44,14 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
 
-from common.utils import SEED
-from project1_spam.data import LABEL_MAP
-from project1_spam.paths import ROOT, TRAIN_CSV, TEST_CSV
-from project1_spam.preprocess import clean_text, make_vectorizer
+from Lab1.config import SEED
+from Lab1.scripts.evaluate import evaluate, score_vector
+from Lab1.scripts.data_preparation import LABEL_MAP
+from Lab1.paths import ROOT, TRAIN_CSV, TEST_CSV, DEFAULT_OUT, DEFAULT_MODEL
+from Lab1.data.scripts.data_preprocessing import clean_text
+from Lab1.data.scripts.feature_engineering import make_vectorizer
+from Lab1.model.algorithms import model_zoo as lab1_model_zoo
 
-DEFAULT_OUT = ROOT / "ket_qua_spam"
-DEFAULT_MODEL = DEFAULT_OUT / "spam_model.joblib"
 
 
 def find_file(name: str, given: str | None) -> Path:
@@ -102,36 +103,14 @@ def make_pipeline(clf) -> Pipeline:
     return Pipeline([("tfidf", make_vectorizer()), ("clf", clf)])
 
 
+
 def model_zoo():
-    """Bốn thuật toán và lưới GridSearchCV nhất quán cho mọi điểm vào."""
-    vec = {"tfidf__ngram_range": [(1, 1), (1, 2)], "tfidf__min_df": [1, 2]}
-    return {
-        "naive_bayes": (MultinomialNB(), {**vec, "clf__alpha": [0.01, 0.1, 0.5, 1.0]}),
-        "complement_nb": (ComplementNB(), {**vec, "clf__alpha": [0.01, 0.1, 0.5, 1.0]}),
-        "logistic": (LogisticRegression(max_iter=2000, random_state=SEED),
-                     {**vec, "clf__C": [0.1, 1, 10, 100]}),
-        "svm": (LinearSVC(random_state=SEED), {**vec, "clf__C": [0.1, 1, 10]}),
-    }
+    """
+    Lấy bốn thuật toán và cấu hình GridSearchCV
+    từ Lab1/model/algorithms/.
+    """
+    return lab1_model_zoo()
 
-
-def score_vector(model, X):
-    if hasattr(model, "predict_proba"):
-        return model.predict_proba(X)[:, 1]
-    if hasattr(model, "decision_function"):
-        return model.decision_function(X)
-    return None
-
-
-def evaluate(model, X, y) -> dict:
-    pred = model.predict(X)
-    scores = score_vector(model, X)
-    return {
-        "accuracy": accuracy_score(y, pred),
-        "precision": precision_score(y, pred, zero_division=0),
-        "recall": recall_score(y, pred, zero_division=0),
-        "f1": f1_score(y, pred, zero_division=0),
-        "roc_auc": roc_auc_score(y, scores) if scores is not None else float("nan"),
-    }
 
 
 def md_table(table: pd.DataFrame) -> str:
@@ -297,7 +276,7 @@ def run(args):
     ]
     (out / "model_results.md").write_text("\n".join(report) + "\n", encoding="utf-8")
 
-    model_path = Path(getattr(args, "model", None) or (out / "spam_model.joblib"))
+    model_path = Path(getattr(args, "model", None) or DEFAULT_MODEL)
     model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(best, model_path)
     # Manifest chỉ chứa checksum/phiên bản/chỉ số, không lưu email gốc.

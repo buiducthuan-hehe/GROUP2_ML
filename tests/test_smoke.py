@@ -2,8 +2,9 @@
 import numpy as np
 import pandas as pd
 
-from project1_spam.preprocess import clean_text
-from project1_spam.train import build_pipeline, MODELS as M1
+from Lab1.data.scripts.data_preprocessing import clean_text
+from Lab1.scripts.training import make_pipeline
+from Lab1.model.algorithms import model_zoo
 from project2_sales.features import make_preprocessor
 
 
@@ -12,12 +13,19 @@ def test_clean_text():
 
 
 def test_spam_pipeline_fits():
-    X = pd.Series(["win free money now", "meeting at 3pm tomorrow"] * 20)
+    X = pd.Series(
+        ["win free money now", "meeting at 3pm tomorrow"] * 20
+    )
     y = pd.Series([1, 0] * 20)
-    for model in M1.values():
-        pipe = build_pipeline(model).fit(X, y)
-        assert len(pipe.predict(X)) == len(X)
 
+    for name, (model, grid) in model_zoo().items():
+        pipeline = make_pipeline(model)
+        pipeline.fit(X, y)
+
+        predictions = pipeline.predict(X)
+
+        assert len(predictions) == len(X)
+        
 
 def test_sales_preprocessor():
     df = pd.DataFrame({"price": [1.0, 2.0, np.nan], "cat": ["a", "b", "a"]})

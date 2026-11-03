@@ -2,8 +2,8 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from common.utils import SEED
-from project1_spam.preprocess import clean_text
+from Lab1.config import SEED
+from Lab1.data.scripts.data_preprocessing import clean_text
 
 LABEL_MAP = {"spam": 1, "ham": 0, "1": 1, "0": 0, "1.0": 1, "0.0": 0}
 

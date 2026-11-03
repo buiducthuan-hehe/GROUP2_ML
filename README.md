@@ -54,9 +54,14 @@ python -m pip install -r requirements.txt
 python -m project1_spam.prepare_dataset
 python -m project1_spam.audit_data
 python -m project1_spam.export_split
-python -m project1_spam.train
-python -m project1_spam.predict --text "Free prize now"
+## Project 1 — Email Spam Classification
 
+Source chính của Project 1 nằm trong thư mục `Lab1/`.
+
+### Chạy Training
+
+```powershell
+python -m Lab1.scripts.training
 # Project 2: thêm --date-col nếu có cột ngày, --log-target nếu doanh số lệch phải
 python -m project2_sales.train --data data/raw/sales.csv --target sales
 ```

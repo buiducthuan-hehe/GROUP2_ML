@@ -26,3 +26,32 @@ data/processed/*
 *.bz2
 
 !project2_sales/reports/*.csv
+
+# Lab1 - dữ liệu email
+/Lab1/data/raw_data/*
+/Lab1/data/data_annotation/*
+
+# Lab1 - mô hình đã huấn luyện
+/Lab1/model/saved_models/*
+
+# Kết quả chạy thử
+/Lab1/report/demo/training_check/
+
+# Bản sao lưu cục bộ
+/project1_spam_backup/
+*.bak
+
+# Old Project 1 - kept locally as backup
+/project1_spam/
+/project1_spam_backup/
+/spam_experiment.py
+/ket_qua_spam/
+
+# Lab1 datasets and trained models
+/Lab1/data/raw_data/*
+/Lab1/data/data_annotation/*
+/Lab1/model/saved_models/*
+
+# Temporary outputs
+/Lab1/report/demo/training_check/
+*.bak

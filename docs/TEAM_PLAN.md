@@ -19,16 +19,16 @@
 - [ ] Làm slide, tổ chức buổi tập nói
 
 ## B: Project 1, dữ liệu và tiền xử lý
-- [ ] Tải dữ liệu spam (`python -m project1_spam.download_data`), điền nguồn vào `data/README.md`
+- [ ] Tải dữ liệu spam (`python -m project1_spam.prepare_dataset`), điền nguồn vào `data/README.md`
 - [ ] `project1_spam/data.py`: nạp dữ liệu, ánh xạ nhãn, bỏ trùng, chia train/test (stratify)
 - [ ] `project1_spam/preprocess.py`: làm sạch văn bản, TF-IDF
-- [ ] `project1_spam/notebooks/01_eda.ipynb`: phân bố nhãn, độ dài, đặc trưng ký tự, email mẫu, ghi nhận xét
+- [ ] `project1_spam/notebooks/01_eda_B.ipynb`: phân bố nhãn, độ dài, đặc trưng ký tự, email mẫu, ghi nhận xét
 - [ ] Báo cáo Project 1: mô tả bài toán, dữ liệu, tiền xử lý
 
 ## C: Project 1, mô hình và đánh giá
-- [ ] `project1_spam/train.py`: Naive Bayes, Logistic Regression, SVM trong Pipeline
-- [ ] `project1_spam/evaluate.py`, `notebooks/02_modeling.ipynb`: bảng so sánh, confusion matrix, classification report
-- [ ] Tinh chỉnh bằng GridSearchCV (`--tune`), so sánh trước và sau
+- [ ] `project1_spam/train.py` (chung `spam_experiment.py`): MultinomialNB, ComplementNB, Logistic Regression, LinearSVC trong Pipeline
+- [ ] `project1_spam/evaluate.py`, `notebooks/02_modeling_final.ipynb`: bảng so sánh, confusion matrix, classification report
+- [ ] Tinh chỉnh bằng GridSearchCV 5-fold trên Train (mặc định), so sánh trước và sau
 - [ ] Báo cáo Project 1: mô hình, kết quả
 - [ ] Hỗ trợ E khi tinh chỉnh Project 2
 
@@ -42,7 +42,7 @@
 
 ## E: Project 2, mô hình và đánh giá
 - [ ] `project2_sales/train.py`: Linear, Ridge, Decision Tree, Random Forest, Gradient Boosting
-- [ ] `project2_sales/evaluate.py`, `notebooks/02_modeling.ipynb`: RMSE/MAE/R², dự đoán so với thực tế, phần dư, so train với test
+- [ ] `project2_sales/evaluate.py`, `notebooks/02_modeling_final.ipynb`: RMSE/MAE/R², dự đoán so với thực tế, phần dư, so train với test
 - [ ] Tinh chỉnh mô hình tốt nhất, feature importance, nhận xét về kinh doanh
 - [ ] Phần mở rộng Project 1: từ đẩy về spam nhất, thử Random Forest
 - [ ] Báo cáo Project 2: mô hình, kết quả

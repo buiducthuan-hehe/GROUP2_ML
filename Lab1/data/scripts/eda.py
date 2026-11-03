@@ -1,9 +1,9 @@
 """Kiểm kê chất lượng dữ liệu và kiểm tra phép chia Train/Test."""
 import pandas as pd
 
-from project1_spam.data import LABEL_MAP, load_data, split_data
-from project1_spam.paths import SPAM_CSV
-from project1_spam.preprocess import clean_text
+from Lab1.scripts.data_preparation import LABEL_MAP, load_data, split_data
+from Lab1.paths import SPAM_CSV
+from Lab1.data.scripts.data_preprocessing import clean_text
 
 
 def main():
