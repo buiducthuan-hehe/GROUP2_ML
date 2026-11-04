@@ -1,55 +1,26 @@
-"""Quản lý các thuật toán và siêu tham số của Project 1."""
+"""Danh mục các mô hình tự hiện thực; giữ API model_zoo() của Lab1.
 
-from .multinomial_nb import create_model as create_multinomial_nb
-from .complement_nb import create_model as create_complement_nb
-from .logistic_regression import create_model as create_logistic
-from .svm import create_model as create_svm
+CHÚ Ý: Đổi model_zoo sẽ đổi thuật toán thật sự dùng trong training.
+GridSearchCV vẫn có thể dùng để so sánh/tìm siêu tham số, KHÔNG dùng sklearn
+để tính các phép toán fit()/predict() của bốn bộ phân loại.
+"""
+from .multinomial_nb import MyMultinomialNB
+from .complement_nb import MyComplementNB
+from .logistic_regression import MyLogisticRegression
+from .svm import MyLinearSVM
 
 
 def model_zoo():
-    """
-    Trả về 4 thuật toán và lưới siêu tham số.
-
-    Output:
-        dict: {ten_mo_hinh: (model, param_grid)}
-    """
-
-    # Cấu hình TF-IDF dùng chung cho 4 thuật toán
     vec = {
-        "tfidf__ngram_range": [(1, 1), (1, 2)],
-        "tfidf__min_df": [1, 2]
+        'tfidf__ngram_range': [(1, 1), (1, 2)],
+        'tfidf__min_df': [1, 2],
     }
-
     return {
-        "naive_bayes": (
-            create_multinomial_nb(),
-            {
-                **vec,
-                "clf__alpha": [0.01, 0.1, 0.5, 1.0]
-            }
-        ),
-
-        "complement_nb": (
-            create_complement_nb(),
-            {
-                **vec,
-                "clf__alpha": [0.01, 0.1, 0.5, 1.0]
-            }
-        ),
-
-        "logistic": (
-            create_logistic(),
-            {
-                **vec,
-                "clf__C": [0.1, 1, 10, 100]
-            }
-        ),
-
-        "svm": (
-            create_svm(),
-            {
-                **vec,
-                "clf__C": [0.1, 1, 10]
-            }
-        )
+        'naive_bayes': (MyMultinomialNB(), {**vec, 'clf__alpha': [0.01, 0.1, 0.5, 1.0]}),
+        'complement_nb': (MyComplementNB(), {**vec, 'clf__alpha': [0.01, 0.1, 0.5, 1.0]}),
+        'logistic': (MyLogisticRegression(), {**vec, 'clf__C': [0.1, 1, 10, 100]}),
+        'svm': (MyLinearSVM(), {**vec, 'clf__C': [0.1, 1, 10]}),
     }
+
+
+__all__ = ['MyMultinomialNB', 'MyComplementNB', 'MyLogisticRegression', 'MyLinearSVM', 'model_zoo']
