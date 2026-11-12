@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "n_train": 2326,
+  "n_test": 582,
+  "train_sha256": "7384341e110343cf5989f315b3b9e1a1f6841821a0bd8269afab24713dce2c6e",
+  "test_sha256": "289a6c22192eceb94f4679a3c267afa68231c05b79a18059d1cd060e09c8bdf1",
+  "selected_model": "complement_nb",
+  "selection_rule": "highest 5fold CV F1 on train",
+  "cv_f1": 0.9710536305053976,
+  "test_f1": 0.9580838323353293,
+  "python_version": "3.11.9",
+  "sklearn_version": "1.9.1",
+  "model_file": "spam_model.joblib"
+}

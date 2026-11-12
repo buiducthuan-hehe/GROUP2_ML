@@ -13,3 +13,4 @@ openpyxl>=3.1
 nbformat
 nbclient
 ipykernel
+streamlit>=1.40,<2
