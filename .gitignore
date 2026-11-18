@@ -55,3 +55,7 @@ data/processed/*
 # Temporary outputs
 /Lab1/report/demo/training_check/
 *.bak
+
+/Lab2/data/raw_data/
+/Lab2/data/data_annotation/
+/Lab2/model/saved_models/

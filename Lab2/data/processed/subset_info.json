@@ -1,0 +1,29 @@
+{
+  "stores": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "families": [
+    "GROCERY I",
+    "BEVERAGES",
+    "PRODUCE",
+    "CLEANING",
+    "DAIRY",
+    "BREAD/BAKERY"
+  ],
+  "train_rows": 5508,
+  "test_rows": 504,
+  "train_period": [
+    "2017-03-01",
+    "2017-07-31"
+  ],
+  "test_period": [
+    "2017-08-01",
+    "2017-08-14"
+  ],
+  "note": "Fixed subset of existing time-based split; not selected by Test performance"
+}
