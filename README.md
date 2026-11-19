@@ -566,3 +566,4 @@ git diff --cached --check
 ```
 
 **Quy ước ngắn gọn:** `Lab1/data` = dữ liệu; `Lab1/data/scripts` = xử lý; `Lab1/model/algorithms` = thuật toán; `Lab1/scripts/training.py` = huấn luyện; `Lab1/model/saved_models` = mô hình đã lưu; `Lab1/report/eval_result` = báo cáo; `Lab1/scripts/demo.ipynb` = dự đoán.
+- [Lab 3 – Phần B của Hòa: Phân cụm khách hàng bằng K-Means](Lab3/notebooks/02_customer_clustering.ipynb)
