@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>Lab4 Evaluation</title><style>body{font:16px Arial;margin:40px}td,th{padding:10px}img{max-width:100%}</style><h1>Model comparison — Lab4</h1><p>Lowest test MSE: random_forest. On the same test set, this also yields highest R². Results are specific to this split.</p><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Model</th>
+      <th>MAE</th>
+      <th>MSE</th>
+      <th>RMSE</th>
+      <th>R2</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>random_forest</td>
+      <td>2.2402</td>
+      <td>14.7650</td>
+      <td>3.8425</td>
+      <td>0.7987</td>
+    </tr>
+    <tr>
+      <td>mlp</td>
+      <td>2.5517</td>
+      <td>14.8099</td>
+      <td>3.8484</td>
+      <td>0.7980</td>
+    </tr>
+    <tr>
+      <td>decision_tree</td>
+      <td>2.8481</td>
+      <td>20.5583</td>
+      <td>4.5341</td>
+      <td>0.7197</td>
+    </tr>
+    <tr>
+      <td>linear_regression</td>
+      <td>3.2254</td>
+      <td>25.1021</td>
+      <td>5.0102</td>
+      <td>0.6577</td>
+    </tr>
+  </tbody>
+</table><img width="420" src="../images/output/loss_history.png"><img width="420" src="../images/output/mae_history.png"><img width="420" src="../images/output/MSE_comparison.png"><img width="420" src="../images/output/R2_comparison.png"><img width="420" src="../images/output/linear_regression_scatter.png"><img width="420" src="../images/output/decision_tree_scatter.png"><img width="420" src="../images/output/random_forest_scatter.png"><img width="420" src="../images/output/mlp_scatter.png"><p>MAE and RMSE are in thousand USD; MSE is in squared units; R² is unitless.</p>
