@@ -1,0 +1,6 @@
+cluster,customer_count,age_mean,income_mean,spending_mean,description
+0,66,26.56,47.36,56.79,Thu nhập TB không trên trung vị mẫu; chi tiêu TB trên trung vị mẫu; tuổi TB không trên trung vị mẫu
+1,45,56.4,55.29,48.36,Thu nhập TB không trên trung vị mẫu; chi tiêu TB không trên trung vị mẫu; tuổi TB trên trung vị mẫu
+2,39,32.69,86.54,82.13,Thu nhập TB trên trung vị mẫu; chi tiêu TB trên trung vị mẫu; tuổi TB không trên trung vị mẫu
+3,28,43.89,91.29,16.68,Thu nhập TB trên trung vị mẫu; chi tiêu TB không trên trung vị mẫu; tuổi TB trên trung vị mẫu
+4,22,44.32,25.77,20.27,Thu nhập TB không trên trung vị mẫu; chi tiêu TB không trên trung vị mẫu; tuổi TB trên trung vị mẫu

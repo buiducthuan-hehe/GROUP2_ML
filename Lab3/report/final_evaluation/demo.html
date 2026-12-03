@@ -1,0 +1,210 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<title>Lab3 – Final demo</title><style>
+body{font-family:system-ui,Arial,sans-serif;max-width:1100px;margin:35px auto;padding:0 22px;color:#253047;line-height:1.55}
+h1{font-size:28px}h2{margin-top:38px;border-bottom:1px solid #ddd;padding-bottom:8px}
+.data-table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow:auto}
+th,td{padding:9px 12px;border:1px solid #ddd;text-align:left}th{background:#eff3f9}
+img{max-width:800px;width:100%;height:auto;border:1px solid #eee;border-radius:8px;margin:12px 0}
+</style></head><body><h1>Lab 3 – Customer & Image Segmentation</h1>
+<p>Evaluation từ nhãn cụm thực tế của B/C. Các chỉ số không phải kết quả huấn luyện của E.</p>
+<h2>1. Model comparison</h2>
+<table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>model</th>
+      <th>n_clusters</th>
+      <th>n_samples</th>
+      <th>evaluated_samples</th>
+      <th>noise_count</th>
+      <th>coverage_pct</th>
+      <th>silhouette</th>
+      <th>score_scope</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>kmeans</td>
+      <td>5</td>
+      <td>200</td>
+      <td>200</td>
+      <td>0</td>
+      <td>100.0</td>
+      <td>0.4166</td>
+      <td>all customers</td>
+    </tr>
+    <tr>
+      <td>dbscan</td>
+      <td>2</td>
+      <td>200</td>
+      <td>179</td>
+      <td>21</td>
+      <td>89.5</td>
+      <td>0.2646</td>
+      <td>exclude noise (-1)</td>
+    </tr>
+    <tr>
+      <td>hierarchical</td>
+      <td>5</td>
+      <td>200</td>
+      <td>200</td>
+      <td>0</td>
+      <td>100.0</td>
+      <td>0.3900</td>
+      <td>all customers</td>
+    </tr>
+  </tbody>
+</table>
+<p><strong>Lưu ý:</strong> DBSCAN silhouette không bao gồm các điểm nhiễu. Cần so sánh kèm coverage và số điểm noise.</p>
+<h2>2. Customer profiles – kmeans</h2>
+<table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>cluster</th>
+      <th>customer_count</th>
+      <th>age_mean</th>
+      <th>income_mean</th>
+      <th>spending_mean</th>
+      <th>description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0</td>
+      <td>20</td>
+      <td>46.25</td>
+      <td>26.75</td>
+      <td>18.35</td>
+      <td>Thu nhập TB không trên trung vị mẫu; chi tiêu TB không trên trung vị mẫu; tuổi TB trên trung vị mẫu</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>54</td>
+      <td>25.19</td>
+      <td>41.09</td>
+      <td>62.24</td>
+      <td>Thu nhập TB không trên trung vị mẫu; chi tiêu TB trên trung vị mẫu; tuổi TB không trên trung vị mẫu</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>40</td>
+      <td>32.88</td>
+      <td>86.10</td>
+      <td>81.53</td>
+      <td>Thu nhập TB trên trung vị mẫu; chi tiêu TB trên trung vị mẫu; tuổi TB không trên trung vị mẫu</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>39</td>
+      <td>39.87</td>
+      <td>86.10</td>
+      <td>19.36</td>
+      <td>Thu nhập TB trên trung vị mẫu; chi tiêu TB không trên trung vị mẫu; tuổi TB trên trung vị mẫu</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>47</td>
+      <td>55.64</td>
+      <td>54.38</td>
+      <td>48.85</td>
+      <td>Thu nhập TB không trên trung vị mẫu; chi tiêu TB không trên trung vị mẫu; tuổi TB trên trung vị mẫu</td>
+    </tr>
+  </tbody>
+</table>
+<img src="kmeans_scatter.png" alt="Scatter plot kmeans">
+<h2>2. Customer profiles – dbscan</h2>
+<table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>cluster</th>
+      <th>customer_count</th>
+      <th>age_mean</th>
+      <th>income_mean</th>
+      <th>spending_mean</th>
+      <th>description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0</td>
+      <td>143</td>
+      <td>41.00</td>
+      <td>52.30</td>
+      <td>44.72</td>
+      <td>Thu nhập TB không trên trung vị mẫu; chi tiêu TB không trên trung vị mẫu; tuổi TB trên trung vị mẫu</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>36</td>
+      <td>32.72</td>
+      <td>83.11</td>
+      <td>82.42</td>
+      <td>Thu nhập TB trên trung vị mẫu; chi tiêu TB trên trung vị mẫu; tuổi TB không trên trung vị mẫu</td>
+    </tr>
+  </tbody>
+</table>
+<img src="dbscan_scatter.png" alt="Scatter plot dbscan">
+<h2>2. Customer profiles – hierarchical</h2>
+<table class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>cluster</th>
+      <th>customer_count</th>
+      <th>age_mean</th>
+      <th>income_mean</th>
+      <th>spending_mean</th>
+      <th>description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0</td>
+      <td>66</td>
+      <td>26.56</td>
+      <td>47.36</td>
+      <td>56.79</td>
+      <td>Thu nhập TB không trên trung vị mẫu; chi tiêu TB trên trung vị mẫu; tuổi TB không trên trung vị mẫu</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>45</td>
+      <td>56.40</td>
+      <td>55.29</td>
+      <td>48.36</td>
+      <td>Thu nhập TB không trên trung vị mẫu; chi tiêu TB không trên trung vị mẫu; tuổi TB trên trung vị mẫu</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>39</td>
+      <td>32.69</td>
+      <td>86.54</td>
+      <td>82.13</td>
+      <td>Thu nhập TB trên trung vị mẫu; chi tiêu TB trên trung vị mẫu; tuổi TB không trên trung vị mẫu</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>28</td>
+      <td>43.89</td>
+      <td>91.29</td>
+      <td>16.68</td>
+      <td>Thu nhập TB trên trung vị mẫu; chi tiêu TB không trên trung vị mẫu; tuổi TB trên trung vị mẫu</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>22</td>
+      <td>44.32</td>
+      <td>25.77</td>
+      <td>20.27</td>
+      <td>Thu nhập TB không trên trung vị mẫu; chi tiêu TB không trên trung vị mẫu; tuổi TB trên trung vị mẫu</td>
+    </tr>
+  </tbody>
+</table>
+<img src="hierarchical_scatter.png" alt="Scatter plot hierarchical">
+<h2>3. Silhouette scores</h2>
+<img src="silhouette_comparison.png" alt="Silhouette comparison">
+<h2>4. Image segmentation – Role D</h2>
+<h3>segmented_k2.png</h3>
+<img src="../../images/output/segmented_k2.png" alt="Image segmentation segmented_k2.png">
+<h3>segmented_k3.png</h3>
+<img src="../../images/output/segmented_k3.png" alt="Image segmentation segmented_k3.png">
+<h3>segmented_k5.png</h3>
+<img src="../../images/output/segmented_k5.png" alt="Image segmentation segmented_k5.png"></body></html>

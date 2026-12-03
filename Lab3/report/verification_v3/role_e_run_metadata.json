@@ -1,0 +1,26 @@
+{
+  "note": "E baseline using B/C actual algorithm functions; confirm parameters with B/C",
+  "data_file_sha256": "0c698068d46960f0bb0cb819e6b719e8d235c3c9c4ceead2c01e99333c987f24",
+  "feature_columns": [
+    "age",
+    "annual_income",
+    "spending_score"
+  ],
+  "scaler": "StandardScaler",
+  "mean": [
+    38.85,
+    60.56,
+    50.2
+  ],
+  "scale": [
+    13.934041050606963,
+    26.19897707926781,
+    25.7588819633151
+  ],
+  "kmeans_k": 5,
+  "hierarchical_k": 5,
+  "hierarchical_linkage": "ward",
+  "dbscan_eps": 0.65,
+  "dbscan_min_samples": 5,
+  "n_samples": 200
+}
