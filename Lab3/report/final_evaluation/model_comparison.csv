@@ -1,0 +1,4 @@
+model,n_clusters,n_samples,evaluated_samples,noise_count,coverage_pct,silhouette,score_scope
+kmeans,5,200,200,0,100.0,0.4166,all customers
+dbscan,2,200,179,21,89.5,0.2646,exclude noise (-1)
+hierarchical,5,200,200,0,100.0,0.39,all customers
